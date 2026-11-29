@@ -13,7 +13,9 @@ public class MoudleCommandBuilder {
 	SwerveModuleTomer module;
 
 	public MoudleCommandBuilder(SwerveModuleTomer modula) {
-		module = module;
+		mod
+
+				le = module;
 	}
 
 	public Command getFullCircleDrive() {
