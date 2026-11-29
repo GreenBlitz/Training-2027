@@ -18,7 +18,6 @@ public class SwerveModuleTomer extends GBSubsystem {
 	public TomerMotor steer;
 	TalonFXConfiguration driveConfig = new TalonFXConfiguration();
 	TalonFXConfiguration steerConfig = new TalonFXConfiguration();
-
 	public static final Rotation2d STEER_POSITION_TOLERANCE = Rotation2d.fromDegrees(2);
 	public String Path1;
 	public String Path2;
