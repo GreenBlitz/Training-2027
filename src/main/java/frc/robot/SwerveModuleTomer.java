@@ -41,7 +41,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 
 	MoudleCommandBuilder MoudleCommandBuilder = new MoudleCommandBuilder(this);
 
-	public void SwitchDierctionswerve() {
+	public void SwitchDierctionSwerve() {
 		steer.SwitchDierction();
 		drive.SwitchDierction();
 	}
@@ -51,18 +51,18 @@ public class SwerveModuleTomer extends GBSubsystem {
 		drive.setvoltage(vol);
 	}
 
-	public void mode_switcher(NeutralModeValue mode) {
+	public void modeSwitcher(NeutralModeValue mode) {
 		steer.mode_switcher(mode);
 		drive.mode_switcher(mode);
 	}
 
-	public void stopmodula() {
+	public void stopModule() {
 		steer.stop();
 		drive.stop();
 	}
 	
 
-	public Boolean checkdegrees(Rotation2d rotations, TomerMotor motor) {
+	public Boolean checkDegrees(Rotation2d rotations, TomerMotor motor) {
 		return MathUtil.isNear(rotations.getDegrees(), motor.getPosition().getRotations(), STEER_POSITION_TOLERANCE.getRotations());
 	}
 	public Boolean checkRotations(Rotation2d rotations, TomerMotor motor) {
@@ -72,7 +72,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 	public void manualDriving(double x, double y) {
 		double rads = Math.atan2(x, y);
 		RunCommand command2 = new RunCommand(this::move, this);
-		command2.until(() -> checkdegrees(Rotation2d.fromRadians(rads), steer));
+		command2.until(() -> checkDegrees(Rotation2d.fromRadians(rads), steer));
 		double power = Math.sqrt(Math.abs((x * x) + (y * y)));
 		setvoltage(11 / power);
 	}
@@ -84,7 +84,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 
 	public void stop() {
 		InstantCommand command1;
-		command1 = new InstantCommand(this::stopmodula);
+		command1 = new InstantCommand(this::stopModule);
 		setDefaultCommand(command1);
 	}
 
@@ -135,7 +135,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 
 	@Override
 	public String getLogPath() {
-		return "ModulacurrentCommand";
+		return "ModulecurrentCommand";
 	}
 
 	public TomerMotor getDrive() {
@@ -158,10 +158,6 @@ public class SwerveModuleTomer extends GBSubsystem {
 		drive.updateMotor();
 		steer.updateMotor();
 	}
-
-
-
-
 	}
 
 

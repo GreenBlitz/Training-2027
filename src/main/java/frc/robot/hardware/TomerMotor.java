@@ -9,8 +9,13 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.units.measure.AngularAcceleration;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Voltage;
 import frc.robot.RobotConstants;
-import frc.robot.hardware.mechanisms.MechanismSimulation;
+import frc.robot.hardware.mechanisms.wpilib.SimpleMotorSimulation;
+import frc.utils.battery.BatteryUtil;
 import org.littletonrobotics.junction.Logger;
 
 import static com.ctre.phoenix6.BaseStatusSignal.getLatencyCompensatedValueAsDouble;
@@ -20,18 +25,19 @@ public class TomerMotor {
 	private final TalonFX motor;
 	private InvertedValue clockwisePositive = InvertedValue.Clockwise_Positive;
 	private InvertedValue counterClockwise_Positive = null;
-	private PositionVoltage pid_thing = new PositionVoltage(0);
+	private final PositionVoltage pid_thing = new PositionVoltage(0);
 	String path = "motor1";
 	TalonFXConfiguration config = new TalonFXConfiguration();
 	TalonFXSimState motorSimState;
-	MechanismSimulation mechanismSimulation;
+	SimpleMotorSimulation simpleMotorSimulation;
 
 	public TomerMotor(int id, TalonFXConfiguration config,CANBus canBus) {
-		this.motor = new TalonFX(id, canBus.roboRIO());
+		this.motor = new TalonFX(id, CANBus.roboRIO());
 		motor.getConfigurator().apply(config);
 		motor.optimizeBusUtilization(RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ);
-
 		TalonFXSimState motorSimState = motor.getSimState();
+		motorSimState.setSupplyVoltage(BatteryUtil.DEFAULT_VOLTAGE); // שלב 1
+
 	}
 
 	public void motorMoveHalfSpeed() {
@@ -47,12 +53,12 @@ public class TomerMotor {
 	}
 
 	public double getAcelertion() {
-		StatusSignal acl = motor.getAcceleration();
+		StatusSignal<AngularAcceleration> acl = motor.getAcceleration();
 		return acl.getValueAsDouble();
 	}
 
 	public Rotation2d get_velocity() {
-		StatusSignal vel = motor.getVelocity();
+		StatusSignal<AngularVelocity> vel = motor.getVelocity();
 		double double_vel = (vel.getValueAsDouble() * 360);
 		return Rotation2d.fromDegrees(double_vel);
 	}
@@ -63,12 +69,12 @@ public class TomerMotor {
 	}
 
 	public double getVoltage() {
-		StatusSignal vol = motor.getMotorVoltage();
+		StatusSignal<Voltage> vol = motor.getMotorVoltage();
 		return vol.getValueAsDouble();
 	}
 
 	public double getCurrent() {
-		StatusSignal current = motor.getStatorCurrent();
+		StatusSignal<Current> current = motor.getStatorCurrent();
 		return current.getValueAsDouble();
 	}
 
@@ -110,7 +116,6 @@ public class TomerMotor {
 
 	public void pid_misson2(double target) {
 		motor.setControl(pid_thing.withPosition(target));
-
 	}
 
 	public void setvoltage(double vol) {
@@ -125,35 +130,22 @@ public class TomerMotor {
 		return motor;
 	}
 
-
-
-
 	public void moveToPosition(Rotation2d rotation) {
 		motor.setControl(pid_thing.withPosition(rotation.getRotations()));
 	}
 
 	public void MoveRotations(Rotation2d rotations){
-		double curent = getPosition().getRotations();
-		motor.setControl(pid_thing.withPosition(curent+rotations.getRotations()));
-
-
+		double current = getPosition().getRotations();
+		motor.setControl(pid_thing.withPosition(current +rotations.getRotations()));
 	}
 	public void movedegrees(Rotation2d degrees){
-		double curent = getPosition().getDegrees();
-		motor.setControl(pid_thing.withPosition(curent+degrees.getRotations()));
-
-
+		double current = getPosition().getDegrees();
+		motor.setControl(pid_thing.withPosition(current+degrees.getRotations()));
 	}
 	public void updateMotor() {
-		mechanismSimulation.setInputVoltage(motorSimState.getMotorVoltage()); // שלב 2
-		mechanismSimulation.updateMotor(); // שלב 3
-		motorSimState.setRawRotorPosition(mechanismSimulation.getRotorPosition().getRotations()); // שלב 4
-		motorSimState.setRotorVelocity(mechanismSimulation.getRotorVelocityRPS().getRotations()); // שלב 4
+		simpleMotorSimulation.setInputVoltage(motorSimState.getMotorVoltage());
+		simpleMotorSimulation.updateMotor();
+		motorSimState.setRawRotorPosition(simpleMotorSimulation.getRotorPosition().getRotations());
+		motorSimState.setRotorVelocity(simpleMotorSimulation.getRotorVelocityRPS().getRotations());
 	}
-
-
-
-
-
-
 }

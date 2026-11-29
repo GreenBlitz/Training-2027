@@ -8,8 +8,6 @@ import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.SwerveModuleTomer;
 
-import javax.imageio.metadata.IIOMetadataFormatImpl;
-
 public class MoudleCommandBuilder {
 
 	SwerveModuleTomer module;
@@ -21,10 +19,10 @@ public class MoudleCommandBuilder {
 	public Command getFullCircleDrive() {
 		return module.asSubsystemCommand( new SequentialCommandGroup(
 
-				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkdegrees(Rotation2d.fromDegrees(90),module.getSteer())),
-				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkdegrees(Rotation2d.fromDegrees(180),module.getSteer())),
-				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkdegrees(Rotation2d.fromDegrees(270),module.getSteer())),
-				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkdegrees(Rotation2d.fromDegrees(360),module.getSteer()))),"FulleCircleDrive");
+				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(90),module.getSteer())),
+				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(180),module.getSteer())),
+				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(270),module.getSteer())),
+				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(360),module.getSteer()))),"FulleCircleDrive");
 	}
 
 	public Command getdriveAt(Rotation2d angle, Rotation2d target) {
@@ -44,8 +42,8 @@ public class MoudleCommandBuilder {
 	}
 
 	public Command getStopModule() {
-		module.setDefaultCommand(new InstantCommand(module::stopmodula , module));
-		return module.asSubsystemCommand(new InstantCommand(module::stopmodula,module),"stopModula");
+		module.setDefaultCommand(new InstantCommand(module::stopModule, module));
+		return module.asSubsystemCommand(new InstantCommand(module::stopModule,module),"stopModula");
 
 	}
 	public Command getPowerdrivecommand(double power){
