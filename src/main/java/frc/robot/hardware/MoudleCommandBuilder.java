@@ -13,9 +13,7 @@ public class MoudleCommandBuilder {
 	SwerveModuleTomer module;
 
 	public MoudleCommandBuilder(SwerveModuleTomer modula) {
-		mod
-
-				le = module;
+		module = modula;
 	}
 
 	public Command getFullCircleDrive() {
@@ -28,7 +26,7 @@ public class MoudleCommandBuilder {
 	}
 
 	public Command getdriveAt(Rotation2d angle, Rotation2d target) {
-		return module.asSubsystemCommand(new InstantCommand(()->module.DriveDistanceCommand(angle,target),module),"DriveAtCommand angle = "+angle+ "target = " + target);
+		return module.asSubsystemCommand(new InstantCommand(()->module.DriveDistanceCommand(angle,target),module),"DriveAtCommand angle = "+angle+ "rotations = " + target);
 	}
 
 	public Command setPowerDrive(double power) {
@@ -52,13 +50,13 @@ public class MoudleCommandBuilder {
 		return module.asSubsystemCommand(new RunCommand(()->module.powerDriveCommand(power),module),"drivePower power = "+power);
 	}
 	public Command getModeSwitcher(NeutralModeValue value){
-		return module.asSubsystemCommand(new InstantCommand(()->module.mode_switcher(value),module),"ModeSwitch");
+		return module.asSubsystemCommand(new InstantCommand(()->module.modeSwitcher(value),module),"ModeSwitch");
 	}
 	public Command getTest(){
 		return module.asSubsystemCommand(new InstantCommand(module::testing1,module),"testing");
 	}
 	public Command setPosToZero(){
-		return module.asSubsystemCommand(new InstantCommand(module::posToZero,module),"posToZero");
+		return module.asSubsystemCommand(new InstantCommand(module::posToZero,module),"positionToZero");
 	}
 
 }
