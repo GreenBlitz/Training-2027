@@ -1,5 +1,6 @@
 package frc.robot.hardware;
 
+import com.ctre.phoenix6.sim.TalonFXSimState;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
@@ -9,6 +10,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import frc.robot.RobotConstants;
+import frc.robot.hardware.mechanisms.MechanismSimulation;
 import org.littletonrobotics.junction.Logger;
 
 import static com.ctre.phoenix6.BaseStatusSignal.getLatencyCompensatedValueAsDouble;
@@ -19,15 +21,17 @@ public class TomerMotor {
 	private InvertedValue clockwisePositive = InvertedValue.Clockwise_Positive;
 	private InvertedValue counterClockwise_Positive = null;
 	private PositionVoltage pid_thing = new PositionVoltage(0);
-	private TalonFXConfiguration config = new TalonFXConfiguration();
-	public Double KP = 1.5;
-	public String path = "motor1";
-
+	String path = "motor1";
+	TalonFXConfiguration config = new TalonFXConfiguration();
+	TalonFXSimState motorSimState;
+	MechanismSimulation mechanismSimulation;
 
 	public TomerMotor(int id, TalonFXConfiguration config,CANBus canBus) {
 		this.motor = new TalonFX(id, canBus.roboRIO());
 		motor.getConfigurator().apply(config);
 		motor.optimizeBusUtilization(RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ);
+
+		TalonFXSimState motorSimState = motor.getSimState();
 	}
 
 	public void motorMoveHalfSpeed() {
@@ -121,13 +125,8 @@ public class TomerMotor {
 		return motor;
 	}
 
-	public Double isconnected() {
-		if (motor.isConnected()) {
-			return (1.0);
-		} else {
-			return (0.0);
-		}
-	}
+
+
 
 	public void moveToPosition(Rotation2d rotation) {
 		motor.setControl(pid_thing.withPosition(rotation.getRotations()));
@@ -145,6 +144,16 @@ public class TomerMotor {
 
 
 	}
+	public void updateMotor() {
+		mechanismSimulation.setInputVoltage(motorSimState.getMotorVoltage()); // שלב 2
+		mechanismSimulation.updateMotor(); // שלב 3
+		motorSimState.setRawRotorPosition(mechanismSimulation.getRotorPosition().getRotations()); // שלב 4
+		motorSimState.setRotorVelocity(mechanismSimulation.getRotorVelocityRPS().getRotations()); // שלב 4
+	}
+
+
+
+
 
 
 }

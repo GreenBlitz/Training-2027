@@ -60,10 +60,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 		steer.stop();
 		drive.stop();
 	}
-
-	public void move() {
-		drive.move_half();
-	}
+	
 
 	public Boolean checkdegrees(Rotation2d rotations, TomerMotor motor) {
 		return MathUtil.isNear(rotations.getDegrees(), motor.getPosition().getRotations(), STEER_POSITION_TOLERANCE.getRotations());
@@ -80,6 +77,11 @@ public class SwerveModuleTomer extends GBSubsystem {
 		setvoltage(11 / power);
 	}
 
+	public void move(){
+		drive.move(0.5);
+	}
+	
+
 	public void stop() {
 		InstantCommand command1;
 		command1 = new InstantCommand(this::stopmodula);
@@ -95,11 +97,10 @@ public class SwerveModuleTomer extends GBSubsystem {
 		Logger.recordOutput(Path1 + "/velocity", drive.get_velocity());
 		Logger.recordOutput(Path1 + "/driveVoltage", drive.getVoltage());
 		Logger.recordOutput(Path1 + "/position", drive.getPosition());
-		Logger.recordOutput(Path1 + "/isconnected", drive.isconnected());
 		Logger.recordOutput(Path2 + "/velocity", steer.get_velocity());
 		Logger.recordOutput(Path2 + "/driveVoltage", steer.getVoltage());
 		Logger.recordOutput(Path2 + "/position", steer.getPosition());
-		Logger.recordOutput(Path2 + "/isconnected", steer.isconnected());
+
 	}
 
 	public void DriveDistanceCommand(Rotation2d degrees, Rotation2d rotations) {
@@ -112,7 +113,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 		drive.mode_switcher(brake);
 	}
 
-	public void powerDriveCommand(Double power) {
+	public void powerDriveCommand(double power) {
 		movepower(power);
 	}
 
@@ -152,6 +153,10 @@ public class SwerveModuleTomer extends GBSubsystem {
 	public void posToZero(){
 		drive.set_pos(0);
 		steer.set_pos(0);
+	}
+	public void updateMotorSim(){
+		drive.updateMotor();
+		steer.updateMotor();
 	}
 
 

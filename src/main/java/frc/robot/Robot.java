@@ -42,7 +42,6 @@ public class Robot {
 	private final List<Limelight> limelights;
 	SwerveModuleTomer module = new SwerveModuleTomer(10, 11, 12.8,5.9028);
 
-
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
 		IIMU imu = IMUFactory.createIMU(RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Swerve");
@@ -100,7 +99,7 @@ public class Robot {
 		BusChain.refreshAll();
 		updateSubsystems();
 		poseEstimator.updateOdometry(swerve.getAllOdometryData());
-
+		module.updateMotorSim();
 		getLimelights().forEach(Limelight::updateHardwareInputs);
 		getLimelights().forEach(Limelight::updateMT1);
 		getLimelights().forEach(limelight -> limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));
