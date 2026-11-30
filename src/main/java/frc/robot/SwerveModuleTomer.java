@@ -32,8 +32,8 @@ public class SwerveModuleTomer extends GBSubsystem {
 		driveConfig.Slot0.kD = 0.22;
 		driveConfig.Slot0.kS = 0.28;
 		driveConfig.Feedback.SensorToMechanismRatio = drivegearRatio;
-		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO());
-		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO());
+		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),drivegearRatio);
+		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),drivegearRatio);
 		Path1 = ("drive1");
 		Path2 = ("steer1");
 	}

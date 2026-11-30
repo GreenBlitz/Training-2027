@@ -9,10 +9,13 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.robot.RobotConstants;
 import frc.robot.hardware.mechanisms.wpilib.SimpleMotorSimulation;
 import frc.utils.battery.BatteryUtil;
@@ -31,20 +34,23 @@ public class TomerMotor {
 	TalonFXSimState motorSimState;
 	SimpleMotorSimulation simpleMotorSimulation;
 
-	public TomerMotor(int id, TalonFXConfiguration config,CANBus canBus) {
+
+	public TomerMotor(int id, TalonFXConfiguration config,CANBus canBus,double geatRatio) {
 		this.motor = new TalonFX(id, CANBus.roboRIO());
 		motor.getConfigurator().apply(config);
 		motor.optimizeBusUtilization(RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ);
-		TalonFXSimState motorSimState = motor.getSimState();
-		motorSimState.setSupplyVoltage(BatteryUtil.DEFAULT_VOLTAGE); // שלב 1
-
+		motorSimState = motor.getSimState();
+		motorSimState.setSupplyVoltage(BatteryUtil.DEFAULT_VOLTAGE);
+		simpleMotorSimulation = new SimpleMotorSimulation(new DCMotorSim(
+				LinearSystemId.createDCMotorSystem(
+						DCMotor.getKrakenX60Foc(1),0.000001,geatRatio),DCMotor.getKrakenX60(1)));
 	}
 
 	public void motorMoveHalfSpeed() {
 		motor.set(0.5);
 	}
 
-	public void move_tenth() {
+	public void movetenthSpeed() {
 		motor.set(-0.1);
 	}
 
