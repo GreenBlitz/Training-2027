@@ -99,9 +99,7 @@ public class Robot {
 		BusChain.refreshAll();
 		updateSubsystems();
 		poseEstimator.updateOdometry(swerve.getAllOdometryData());
-		if (ROBOT_TYPE.isSimulation()) {
-			module.updateMotorSim();
-		}
+		module.updateMotorSim();
 		getLimelights().forEach(Limelight::updateHardwareInputs);
 		getLimelights().forEach(Limelight::updateMT1);
 		getLimelights().forEach(limelight -> limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));

@@ -43,7 +43,8 @@ public class TomerMotor {
 		motorSimState.setSupplyVoltage(BatteryUtil.DEFAULT_VOLTAGE);
 		simpleMotorSimulation = new SimpleMotorSimulation(new DCMotorSim(
 				LinearSystemId.createDCMotorSystem(
-						DCMotor.getKrakenX60Foc(1),0.000001,geatRatio),DCMotor.getKrakenX60(1)));
+						DCMotor.getKrakenX60Foc(1),0.000001,geatRatio),
+				DCMotor.getKrakenX60Foc(1)));
 	}
 
 	public void motorMoveHalfSpeed() {
@@ -150,8 +151,9 @@ public class TomerMotor {
 	}
 	public void updateMotor() {
 		simpleMotorSimulation.setInputVoltage(motorSimState.getMotorVoltage());
-		simpleMotorSimulation.updateMotor();
 		motorSimState.setRawRotorPosition(simpleMotorSimulation.getRotorPosition().getRotations());
 		motorSimState.setRotorVelocity(simpleMotorSimulation.getRotorVelocityRPS().getRotations());
+		simpleMotorSimulation.updateMotor();
+
 	}
 }
