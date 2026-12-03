@@ -40,7 +40,7 @@ public class Robot {
 	private final Swerve swerve;
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
-	SwerveModuleTomer module = new SwerveModuleTomer(10, 11, 12.8,5.9028);
+	SwerveModuleTomer module = new SwerveModuleTomer(10, 11, 12.8,5.9028,676767);
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
@@ -103,7 +103,7 @@ public class Robot {
 		getLimelights().forEach(Limelight::updateHardwareInputs);
 		getLimelights().forEach(Limelight::updateMT1);
 		getLimelights().forEach(limelight -> limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));
-
+		module.LogCanCoder();
 		poseEstimator.log();
 
 		BatteryUtil.logStatus();

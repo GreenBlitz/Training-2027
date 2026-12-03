@@ -1,6 +1,8 @@
 package frc.robot;
 
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.FeedbackConfigs;
+import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -9,6 +11,8 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import frc.robot.hardware.MoudleCommandBuilder;
 import frc.robot.hardware.TomerMotor;
+import frc.robot.hardware.phoenix6.BusChain;
+import frc.robot.hardware.phoenix6.angleencoder.CANCoderEncoder;
 import frc.robot.subsystems.GBSubsystem;
 import org.littletonrobotics.junction.Logger;
 
@@ -21,8 +25,11 @@ public class SwerveModuleTomer extends GBSubsystem {
 	public static final Rotation2d STEER_POSITION_TOLERANCE = Rotation2d.fromDegrees(2);
 	public String Path1;
 	public String Path2;
+	public CANCoderEncoder CanCoder;
+	FeedbackConfigs configs = new FeedbackConfigs();
 
-	public SwerveModuleTomer(int id1, int id2, double steergearRation, double drivegearRatio) {
+
+	public SwerveModuleTomer(int id1, int id2, double steergearRation, double driveGearRatio,int CanCoderID) {
 		super();
 		steerConfig.Slot0.kP = 11;
 		steerConfig.Slot0.kD = 0.22;
@@ -31,12 +38,19 @@ public class SwerveModuleTomer extends GBSubsystem {
 		driveConfig.Slot0.kP = 11;
 		driveConfig.Slot0.kD = 0.22;
 		driveConfig.Slot0.kS = 0.28;
-		driveConfig.Feedback.SensorToMechanismRatio = drivegearRatio;
-		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),drivegearRatio);
-		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),drivegearRatio);
+		driveConfig.Feedback.SensorToMechanismRatio = driveGearRatio;
+		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),driveGearRatio);
+		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),driveGearRatio);
 		Path1 = ("drive1");
 		Path2 = ("steer1");
+		CanCoder = new CANCoderEncoder("TomerModuleCanCoder",new CANcoder(CanCoderID), BusChain.ROBORIO);
+		if(Robot.ROBOT_TYPE != RobotType.SIMULATION){
+			CanCoderToZero();
+			getPositionFromCanCoder();
+		}
+
 	}
+
 
 	MoudleCommandBuilder MoudleCommandBuilder = new MoudleCommandBuilder(this);
 
@@ -44,6 +58,8 @@ public class SwerveModuleTomer extends GBSubsystem {
 		steer.SwitchDierction();
 		drive.SwitchDierction();
 	}
+
+
 
 	public void setvoltage(double vol) {
 		steer.setvoltage(vol);
@@ -157,6 +173,32 @@ public class SwerveModuleTomer extends GBSubsystem {
 		drive.updateMotor();
 		steer.updateMotor();
 	}
+
+	public void LogCanCoder(){
+		String CanLogPath = "CanCoder1";
+		Logger.recordOutput(CanLogPath+"AbsloutePosition",CanCoder.getDevice().getAbsolutePosition().getValueAsDouble());
+		Logger.recordOutput(CanLogPath+"Voltage",CanCoder.getDevice().getSupplyVoltage().getValueAsDouble());
+		Logger.recordOutput(CanLogPath+"Velocity",CanCoder.getDevice().isConnected());
+		Logger.recordOutput(CanLogPath+"Position",CanCoder.getDevice().getPosition().getValueAsDouble());
+
+	}
+	public void getPositionFromCanCoder(){
+		configs.withFusedCANcoder(CanCoder.getDevice());
+		configs.SensorToMechanismRatio = 12.8;
+		steer.getMotor().getConfigurator().apply(configs);
+	}
+
+	public void CanCoderToZero(){
+		CanCoder.setPosition(Rotation2d.fromDegrees(0));
+		steer.getMotor().getConfigurator().apply(configs);
+	}
+
+
+
+
+
+
+
 	}
 
 

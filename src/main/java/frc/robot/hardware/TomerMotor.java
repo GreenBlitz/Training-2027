@@ -1,5 +1,7 @@
 package frc.robot.hardware;
 
+import com.ctre.phoenix6.configs.ExternalFeedbackConfigs;
+import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.ctre.phoenix6.CANBus;
@@ -18,6 +20,7 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.robot.RobotConstants;
 import frc.robot.hardware.mechanisms.wpilib.SimpleMotorSimulation;
+import frc.robot.hardware.phoenix6.angleencoder.CANCoderEncoder;
 import frc.utils.battery.BatteryUtil;
 import org.littletonrobotics.junction.Logger;
 
@@ -156,4 +159,11 @@ public class TomerMotor {
 		simpleMotorSimulation.updateMotor();
 
 	}
+
+	public TalonFX getMotor(){
+		return motor;
+	}
+
+
+
 }
