@@ -9,6 +9,8 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.RobotManager;
+import frc.robot.hardware.digitalinput.DigitalInputInputsAutoLogged;
+import frc.robot.hardware.digitalinput.IDigitalInput;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
@@ -41,6 +43,14 @@ public class Robot {
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
 	SwerveModuleTomer module = new SwerveModuleTomer(10, 11, 12.8,5.9028,676767);
+	IDigitalInput DigitalInput = new IDigitalInput() {
+		@Override
+		public void updateInputs(DigitalInputInputsAutoLogged inputs) {}
+	};
+	DigitalInputInputsAutoLogged DigitalInput2 = new DigitalInputInputsAutoLogged();
+	SendableChooser chooser = new SendableChooser<>();
+
+
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
@@ -51,6 +61,7 @@ public class Robot {
 			imu,
 			IMUFactory.createSignals(imu)
 		);
+
 		BrakeStateManager.add(() -> swerve.getModules().setBrake(true), () -> swerve.getModules().setBrake(false));
 		this.poseEstimator = new WPILibPoseEstimatorWrapper(
 			WPILibPoseEstimatorConstants.WPILIB_POSEESTIMATOR_LOGPATH,
