@@ -4,11 +4,25 @@
 
 package frc.robot;
 
+import com.ctre.phoenix6.configs.Slot0Configs;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.units.Units;
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.RobotManager;
+import frc.robot.hardware.digitalinput.DigitalInputInputsAutoLogged;
+import frc.robot.hardware.digitalinput.IDigitalInput;
+import frc.robot.hardware.digitalinput.channeled.ChanneledDigitalInput;
+import frc.robot.hardware.digitalinput.chooser.ChooserDigitalInput;
+import frc.robot.hardware.phoenix6.motors.TalonFXFollowerConfig;
+import frc.robot.subsystems.elevator.Elevator;
+import frc.robot.subsystems.elevator.TalonFXElevatorBuilder;
+import frc.robot.subsystems.moduleAlon.ModuleAlon;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
@@ -40,6 +54,11 @@ public class Robot {
 	private final Swerve swerve;
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
+	private final ModuleAlon moduleAlon;
+	private final IDigitalInput digitalInput;
+	private final Trigger digitalInputTrigger;
+	private final DigitalInputInputsAutoLogged digitalInputInputsAutoLogged;
+	private final Elevator elevator;
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
@@ -51,6 +70,20 @@ public class Robot {
 			imu,
 			IMUFactory.createSignals(imu)
 		);
+		this.elevator = TalonFXElevatorBuilder.buildElevator(
+			RobotConstants.SUBSYSTEM_LOGPATH_PREFIX + "/Elevator",
+			IDs.ElevatorIDs.ELEVATOR,
+			RobotConstants.elevatorPhysicalProperties,
+			RobotConstants.elevatorStartingPosition,
+			new Slot0Configs().withKP(RobotConstants.elevatorRealKp),
+			new Slot0Configs().withKP(RobotConstants.elevatorSimKp),
+			new TalonFXFollowerConfig(),
+			new SysIdRoutine.Config(),
+			RobotConstants.elevatorFeedbackConfigs,
+			RobotConstants.elevatorMass.in(Units.Kilogram),
+			RobotConstants.elevatorRadius.in(Units.Meter),
+			false
+		);
 		BrakeStateManager.add(() -> swerve.getModules().setBrake(true), () -> swerve.getModules().setBrake(false));
 		this.poseEstimator = new WPILibPoseEstimatorWrapper(
 			WPILibPoseEstimatorConstants.WPILIB_POSEESTIMATOR_LOGPATH,
@@ -61,8 +94,18 @@ public class Robot {
 			swerve.getIMUAccelerationG(),
 			swerve.getIMUAbsoluteYaw().getTimestamp()
 		);
-
+		this.moduleAlon = new ModuleAlon("moduleAlon");
+		moduleAlon.setLinearNeutral(true);
+		this.moduleAlon.setLinearNeutral(true);
+		digitalInput = RobotManager.isSimulation()
+			? new ChooserDigitalInput("digitalInput")
+			: new ChanneledDigitalInput(new DigitalInput(1), new Debouncer(0));
 		this.limelights = List.of();
+		digitalInputInputsAutoLogged = new DigitalInputInputsAutoLogged();
+		digitalInputTrigger = new Trigger(() -> {
+			return digitalInputInputsAutoLogged.debouncedValue;
+		});
+		digitalInputTrigger.whileTrue(moduleAlon.getCommandsBuilder().slowModeCommand());
 		limelights.forEach(
 			limelight -> limelight.setMT1StdDevsCalculation(
 				LimelightStdDevCalculations.getMT1StdDevsCalculation(
@@ -93,6 +136,9 @@ public class Robot {
 
 	public void updateSubsystems() {
 		swerve.update();
+		moduleAlon.logAll();
+		moduleAlon.updateSimulation();
+		elevator.update();
 	}
 
 	public void periodic() {
@@ -109,11 +155,17 @@ public class Robot {
 
 		BatteryUtil.logStatus();
 		BusChain.logChainsStatuses();
+
+		digitalInput.updateInputs(digitalInputInputsAutoLogged);
 		CommandScheduler.getInstance().run(); // Should be last
 	}
 
 	public IPoseEstimator getPoseEstimator() {
 		return poseEstimator;
+	}
+
+	public ModuleAlon getModuleAlon() {
+		return moduleAlon;
 	}
 
 	public Swerve getSwerve() {
@@ -126,6 +178,10 @@ public class Robot {
 
 	public PathPlannerAutoWrapper getAutonomousCommand() {
 		return new PathPlannerAutoWrapper();
+	}
+
+	public Elevator getElevator() {
+		return elevator;
 	}
 
 	private void configureBrakeStateChooser() {
