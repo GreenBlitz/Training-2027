@@ -28,7 +28,7 @@ import static com.ctre.phoenix6.BaseStatusSignal.getLatencyCompensatedValueAsDou
 
 public class TomerMotor {
 
-	private final TalonFX motor;
+	public final TalonFX motor;
 	private InvertedValue clockwisePositive = InvertedValue.Clockwise_Positive;
 	private InvertedValue counterClockwise_Positive = null;
 	private final PositionVoltage pid_thing = new PositionVoltage(0);

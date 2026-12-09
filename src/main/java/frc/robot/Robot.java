@@ -4,13 +4,19 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.RunCommand;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.RobotManager;
 import frc.robot.hardware.digitalinput.DigitalInputInputsAutoLogged;
 import frc.robot.hardware.digitalinput.IDigitalInput;
+import frc.robot.hardware.digitalinput.channeled.ChanneledDigitalInput;
+import frc.robot.hardware.digitalinput.chooser.ChooserDigitalInput;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
@@ -42,15 +48,9 @@ public class Robot {
 	private final Swerve swerve;
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
-	SwerveModuleTomer module = new SwerveModuleTomer(10, 11, 12.8,5.9028,676767);
-	IDigitalInput DigitalInput = new IDigitalInput() {
-		@Override
-		public void updateInputs(DigitalInputInputsAutoLogged inputs) {}
-	};
+	IDigitalInput DigitalInput;
+	SwerveModuleTomer module = new SwerveModuleTomer(10, 11, 12.8,5.9028,12);
 	DigitalInputInputsAutoLogged DigitalInput2 = new DigitalInputInputsAutoLogged();
-	SendableChooser chooser = new SendableChooser<>();
-
-
 
 	public Robot() {
 		BatteryUtil.scheduleLimiter();
@@ -61,6 +61,13 @@ public class Robot {
 			imu,
 			IMUFactory.createSignals(imu)
 		);
+		if(ROBOT_TYPE.isSimulation()){
+			DigitalInput = new ChooserDigitalInput("sensor");
+		}else {
+			DigitalInput = new ChanneledDigitalInput(new DigitalInput(1),new Debouncer(0.1));
+		}
+		Trigger trigger = new Trigger(()->DigitalInput2.debouncedValue);
+		trigger.onTrue(new RunCommand(()->module.movepower(0.1)));
 
 		BrakeStateManager.add(() -> swerve.getModules().setBrake(true), () -> swerve.getModules().setBrake(false));
 		this.poseEstimator = new WPILibPoseEstimatorWrapper(
@@ -104,6 +111,7 @@ public class Robot {
 
 	public void updateSubsystems() {
 		swerve.update();
+
 	}
 
 	public void periodic() {
@@ -116,6 +124,8 @@ public class Robot {
 		getLimelights().forEach(limelight -> limelight.getIndependentRobotPose().ifPresent(poseEstimator::updateVision));
 		module.LogCanCoder();
 		poseEstimator.log();
+		DigitalInput.updateInputs(DigitalInput2);
+
 
 		BatteryUtil.logStatus();
 		BusChain.logChainsStatuses();

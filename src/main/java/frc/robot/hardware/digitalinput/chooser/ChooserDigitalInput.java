@@ -11,7 +11,6 @@ public class ChooserDigitalInput implements IDigitalInput {
 
 	public ChooserDigitalInput(String chooserName) {
 		this.digitalInputValueChooser = new SendableChooser<>();
-
 		digitalInputValueChooser.setDefaultOption("false", false);
 		digitalInputValueChooser.addOption("true", true);
 		SmartDashboard.putData(chooserName, digitalInputValueChooser);

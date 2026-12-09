@@ -39,16 +39,18 @@ public class SwerveModuleTomer extends GBSubsystem {
 		driveConfig.Slot0.kD = 0.22;
 		driveConfig.Slot0.kS = 0.28;
 		driveConfig.Feedback.SensorToMechanismRatio = driveGearRatio;
-		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),driveGearRatio);
-		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),driveGearRatio);
+
 		Path1 = ("drive1");
 		Path2 = ("steer1");
-		CanCoder = new CANCoderEncoder("TomerModuleCanCoder",new CANcoder(CanCoderID), BusChain.ROBORIO);
+		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),driveGearRatio);
+		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),driveGearRatio);
 		if(Robot.ROBOT_TYPE != RobotType.SIMULATION){
-			CanCoderToZero();
-			getPositionFromCanCoder();
+			steerConfig.Feedback.withFusedCANcoder(CanCoder.getDevice());
+			steerConfig.Feedback.RotorToSensorRatio = steergearRation;
+			steerConfig.Feedback.SensorToMechanismRatio = 1;
+			CanCoder = new CANCoderEncoder("TomerModuleCanCoder",new CANcoder(CanCoderID), BusChain.ROBORIO);
+			resetSteerByCanCoder();
 		}
-
 	}
 
 
@@ -175,6 +177,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 	}
 
 	public void LogCanCoder(){
+		if (CanCoder == null) return;
 		String CanLogPath = "CanCoder1";
 		Logger.recordOutput(CanLogPath+"AbsloutePosition",CanCoder.getDevice().getAbsolutePosition().getValueAsDouble());
 		Logger.recordOutput(CanLogPath+"Voltage",CanCoder.getDevice().getSupplyVoltage().getValueAsDouble());
@@ -182,23 +185,11 @@ public class SwerveModuleTomer extends GBSubsystem {
 		Logger.recordOutput(CanLogPath+"Position",CanCoder.getDevice().getPosition().getValueAsDouble());
 
 	}
-	public void getPositionFromCanCoder(){
-		configs.withFusedCANcoder(CanCoder.getDevice());
-		configs.SensorToMechanismRatio = 12.8;
-		steer.getMotor().getConfigurator().apply(configs);
+
+	public void resetSteerByCanCoder(){
+		double pos = CanCoder.getDevice().getAbsolutePosition().getValueAsDouble();
+		steer.set_pos(pos);
 	}
-
-	public void CanCoderToZero(){
-		CanCoder.setPosition(Rotation2d.fromDegrees(0));
-		steer.getMotor().getConfigurator().apply(configs);
-	}
-
-
-
-
-
-
-
 	}
 
 
