@@ -33,6 +33,7 @@ import frc.utils.battery.BatteryUtil;
 import frc.robot.hardware.interfaces.IIMU;
 import frc.utils.brakestate.BrakeMode;
 import frc.utils.brakestate.BrakeStateManager;
+import org.littletonrobotics.junction.Logger;
 
 import java.util.List;
 
@@ -62,13 +63,12 @@ public class Robot {
 			IMUFactory.createSignals(imu)
 		);
 		if(ROBOT_TYPE.isSimulation()){
-			DigitalInput = new ChooserDigitalInput("sensor");
+			DigitalInput = new ChooserDigitalInput("SensorTomer");
 		}else {
 			DigitalInput = new ChanneledDigitalInput(new DigitalInput(1),new Debouncer(0.1));
 		}
 		Trigger trigger = new Trigger(()->DigitalInput2.debouncedValue);
 		trigger.onTrue(new RunCommand(()->module.movepower(0.1)));
-
 		BrakeStateManager.add(() -> swerve.getModules().setBrake(true), () -> swerve.getModules().setBrake(false));
 		this.poseEstimator = new WPILibPoseEstimatorWrapper(
 			WPILibPoseEstimatorConstants.WPILIB_POSEESTIMATOR_LOGPATH,
@@ -125,6 +125,9 @@ public class Robot {
 		module.LogCanCoder();
 		poseEstimator.log();
 		DigitalInput.updateInputs(DigitalInput2);
+		DigitalInput2.debouncedValue = true;
+
+
 
 
 		BatteryUtil.logStatus();
@@ -160,6 +163,11 @@ public class Robot {
 	public SwerveModuleTomer getModule() {
 		return module;
 	}
+
+	public void setDebounceValueTrue(){
+		DigitalInput2.debouncedValue = true;
+	}
+
 
 
 }
