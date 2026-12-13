@@ -14,7 +14,6 @@ import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.RobotConstants;
-import frc.robot.hardware.interfaces.IFeedForwardRequest;
 import frc.robot.hardware.mechanisms.wpilib.SimpleMotorSimulation;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
@@ -35,17 +34,15 @@ public class TomerMotor {
 	private final Phoenix6FeedForwardRequest pid_thing;
 	String path;
 	TalonFXConfiguration config = new TalonFXConfiguration();
-	TalonFXSimState motorSimState;
 	SimpleMotorSimulation simpleMotorSimulation;
 
 
 
-	public TomerMotor(Phoenix6DeviceID id,TalonFXConfiguration configuration, CANBus canBus, double geatRatio, String logpath,TalonFXConfiguration config) {
+	public TomerMotor(Phoenix6DeviceID id,TalonFXConfiguration configuration, CANBus canBus, double geatRatio, String logpath) {
 		path = logpath;
 		this.motor = new TalonFXMotor(path,id,new SysIdRoutine.Config(),simpleMotorSimulation);
 		motor.applyConfiguration(configuration);
 		motor.getDevice().optimizeBusUtilization(RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ);
-		motorSimState.setSupplyVoltage(BatteryUtil.DEFAULT_VOLTAGE);
 		simpleMotorSimulation = new SimpleMotorSimulation(new DCMotorSim(
 				LinearSystemId.createDCMotorSystem(
 						DCMotor.getKrakenX60Foc(1),0.000001,geatRatio),
@@ -124,8 +121,7 @@ public class TomerMotor {
 	}
 
 	public void pid_misson2(double target) {
-		IFeedForwardRequest request = createPidRequest(new PositionVoltage(target));
-		motor.applyRequest(request);
+		motor.applyRequest(pid_thing.withSetPoint(Rotation2d.fromRadians(target)));
 	}
 
 	public void setvoltage(double vol) {
@@ -136,13 +132,13 @@ public class TomerMotor {
 		motor.getDevice().set(power);
 	}
 
-	public void moveToPosition(Rotation2d rotation) {
-		motor.applyRequest(createPidRequest(new PositionVoltage(rotation.getRotations())));
+	public void moveToPosition(Rotation2d rotation2d) {
+		motor.applyRequest(pid_thing.withSetPoint(rotation2d));
 	}
 
-	public void moveFromCurrent(Rotation2d rotation2d){
+	public void moveRotations(Rotation2d rotation2d){
 		double target = getPosition().getLatestValue()+ rotation2d.getRotations();
-		motor.applyRequest(pid_thing.withSetPoint(Rotation2d.fromRadians(target)));
+		motor.applyRequest(pid_thing.withSetPoint(Rotation2d.fromRotations(target)));
 	}
 
 	public void updateMotor() {
@@ -153,9 +149,7 @@ public class TomerMotor {
 		return motor.getDevice();
 	}
 
-	public IFeedForwardRequest createPidRequest(PositionVoltage positionVoltage){
-		  return Phoenix6RequestBuilder.build(positionVoltage,0,true);
-	}
+
 
 
 

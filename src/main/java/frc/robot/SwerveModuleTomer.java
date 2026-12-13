@@ -43,8 +43,8 @@ public class SwerveModuleTomer extends GBSubsystem {
 
 		Path1 = ("drive1");
 		Path2 = ("steer1");
-		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),driveGearRatio,Path1,driveConfig);
-		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),steergearRation,Path2,steerConfig);
+		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),driveGearRatio,Path1);
+		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),steergearRation,Path2);
 		if(Robot.ROBOT_TYPE != RobotType.SIMULATION){
 			steerConfig.Feedback.withFusedCANcoder(CanCoder.getDevice());
 			steerConfig.Feedback.RotorToSensorRatio = steergearRation;
@@ -119,7 +119,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 
 	public void DriveDistanceCommand(Rotation2d degrees, Rotation2d rotations) {
 			steerToAngle(degrees);
-			drive.moveFromCurrent(rotations);
+			drive.moveRotations(rotations);
 	}
 
 	public void brake(NeutralModeValue brake) {
@@ -139,12 +139,12 @@ public class SwerveModuleTomer extends GBSubsystem {
 		drive.moveToPosition(rotations);
 	}
 	public void testing1(){
-		drive.moveFromCurrent(Rotation2d.fromRotations(2.0));
+		drive.moveRotations(Rotation2d.fromRotations(2.0));
 	}
 
 	public void fullCircleDrive() {
-		steer.moveFromCurrent(Rotation2d.fromDegrees(90));
-		drive.moveFromCurrent(Rotation2d.fromRotations(2.0));
+		steer.moveRotations(Rotation2d.fromDegrees(90));
+		drive.moveRotations(Rotation2d.fromRotations(2.0));
 	}
 
 	@Override
