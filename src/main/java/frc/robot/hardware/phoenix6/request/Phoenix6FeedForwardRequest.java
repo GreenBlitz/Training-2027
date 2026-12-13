@@ -11,13 +11,13 @@ public class Phoenix6FeedForwardRequest extends Phoenix6Request<Rotation2d> impl
 	private final Consumer<Double> setArbitraryFeedForward;
 	private double arbitraryFeedForward;
 
-	Phoenix6FeedForwardRequest(
-		Rotation2d defaultSetPoint,
-		ControlRequest controlRequest,
-		Consumer<Rotation2d> setSetPoint,
-		Consumer<Double> setFeedForward,
-		double defaultArbitraryFeedForward
-	) {
+	public Phoenix6FeedForwardRequest(
+            Rotation2d defaultSetPoint,
+            ControlRequest controlRequest,
+            Consumer<Rotation2d> setSetPoint,
+            Consumer<Double> setFeedForward,
+            double defaultArbitraryFeedForward
+    ) {
 		super(defaultSetPoint, controlRequest, setSetPoint);
 		this.setArbitraryFeedForward = setFeedForward;
 		this.arbitraryFeedForward = defaultArbitraryFeedForward;

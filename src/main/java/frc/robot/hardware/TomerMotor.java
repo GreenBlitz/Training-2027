@@ -18,9 +18,17 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.RobotConstants;
+import frc.robot.hardware.interfaces.IFeedForwardRequest;
 import frc.robot.hardware.mechanisms.wpilib.SimpleMotorSimulation;
+import frc.robot.hardware.phoenix6.Phoenix6Device;
+import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.angleencoder.CANCoderEncoder;
+import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
+import frc.robot.hardware.phoenix6.request.Phoenix6FeedForwardRequest;
+import frc.robot.hardware.phoenix6.request.Phoenix6Request;
+import frc.robot.hardware.phoenix6.request.Phoenix6RequestBuilder;
 import frc.utils.battery.BatteryUtil;
 import org.littletonrobotics.junction.Logger;
 
@@ -28,21 +36,21 @@ import static com.ctre.phoenix6.BaseStatusSignal.getLatencyCompensatedValueAsDou
 
 public class TomerMotor {
 
-	public final TalonFX motor;
+	public final TalonFXMotor motor;
 	private InvertedValue clockwisePositive = InvertedValue.Clockwise_Positive;
 	private InvertedValue counterClockwise_Positive = null;
 	private final PositionVoltage pid_thing = new PositionVoltage(0);
-	String path = "motor1";
+	String path;
 	TalonFXConfiguration config = new TalonFXConfiguration();
 	TalonFXSimState motorSimState;
 	SimpleMotorSimulation simpleMotorSimulation;
 
 
-	public TomerMotor(int id, TalonFXConfiguration config,CANBus canBus,double geatRatio) {
-		this.motor = new TalonFX(id, CANBus.roboRIO());
-		motor.getConfigurator().apply(config);
-		motor.optimizeBusUtilization(RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ);
-		motorSimState = motor.getSimState();
+	public TomerMotor(Phoenix6DeviceID id,TalonFXConfiguration configuration, CANBus canBus, double geatRatio, String logpath,TalonFXConfiguration config) {
+		path = logpath;
+		this.motor = new TalonFXMotor(path,id,new SysIdRoutine.Config(),simpleMotorSimulation);
+		motor.applyConfiguration(configuration);
+		motor.getDevice().optimizeBusUtilization(RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ);
 		motorSimState.setSupplyVoltage(BatteryUtil.DEFAULT_VOLTAGE);
 		simpleMotorSimulation = new SimpleMotorSimulation(new DCMotorSim(
 				LinearSystemId.createDCMotorSystem(
@@ -51,40 +59,40 @@ public class TomerMotor {
 	}
 
 	public void motorMoveHalfSpeed() {
-		motor.set(0.5);
+		motor.getDevice().set(0.5);
 	}
 
 	public void movetenthSpeed() {
-		motor.set(-0.1);
+		motor.getDevice().set(-0.1);
 	}
 
 	public void stop() {
-		motor.stopMotor();
+		motor.getDevice().stopMotor();
 	}
 
 	public double getAcelertion() {
-		StatusSignal<AngularAcceleration> acl = motor.getAcceleration();
+		StatusSignal<AngularAcceleration> acl = motor.getDevice().getAcceleration();
 		return acl.getValueAsDouble();
 	}
 
 	public Rotation2d get_velocity() {
-		StatusSignal<AngularVelocity> vel = motor.getVelocity();
+		StatusSignal<AngularVelocity> vel = motor.getDevice().getVelocity();
 		double double_vel = (vel.getValueAsDouble() * 360);
 		return Rotation2d.fromDegrees(double_vel);
 	}
 
 	public Rotation2d getPosition() {
-		double rotations = getLatencyCompensatedValueAsDouble(motor.getPosition(), motor.getVelocity());
+		double rotations = getLatencyCompensatedValueAsDouble(motor.getDevice().getPosition(), motor.getDevice().getVelocity());
 		return Rotation2d.fromRotations(rotations);
 	}
 
 	public double getVoltage() {
-		StatusSignal<Voltage> vol = motor.getMotorVoltage();
+		StatusSignal<Voltage> vol = motor.getDevice().getMotorVoltage();
 		return vol.getValueAsDouble();
 	}
 
 	public double getCurrent() {
-		StatusSignal<Current> current = motor.getStatorCurrent();
+		StatusSignal<Current> current = motor.getDevice().getStatorCurrent();
 		return current.getValueAsDouble();
 	}
 
@@ -102,13 +110,12 @@ public class TomerMotor {
 			counterClockwise_Positive = null;
 			clockwisePositive = InvertedValue.Clockwise_Positive;
 			config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-			motor.getConfigurator().apply(config);
+			motor.applyConfiguration(config);
 		} else if (counterClockwise_Positive == null) {
 			clockwisePositive = null;
 			counterClockwise_Positive = InvertedValue.CounterClockwise_Positive;
 			config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-			motor.getConfigurator().apply(config);
-		}
+			motor.applyConfiguration(config);		}
 	}
 
 	public void connected() {
@@ -117,52 +124,51 @@ public class TomerMotor {
 
 	public void mode_switcher(NeutralModeValue mode) {
 		config.MotorOutput.NeutralMode = mode;
-		motor.getConfigurator().apply(config);
+		motor.applyConfiguration(config);
 	}
 
 	public void set_pos(double pos) {
-		motor.setPosition(pos);
+		motor.resetPosition(Rotation2d.fromDegrees(pos));
 	}
 
 	public void pid_misson2(double target) {
-		motor.setControl(pid_thing.withPosition(target));
+		IFeedForwardRequest request = createPidRequest(new PositionVoltage(target));
+		motor.applyRequest(request);
 	}
 
 	public void setvoltage(double vol) {
-		motor.setVoltage(vol);
+		motor.getDevice().setVoltage(vol);
 	}
 
 	public void move(double power) {
-		motor.set(power);
-	}
-
-	public TalonFX getMotor1() {
-		return motor;
+		motor.getDevice().set(power);
 	}
 
 	public void moveToPosition(Rotation2d rotation) {
-		motor.setControl(pid_thing.withPosition(rotation.getRotations()));
+		motor.applyRequest(createPidRequest(new PositionVoltage(rotation.getRotations())));
 	}
 
 	public void MoveRotations(Rotation2d rotations){
 		double current = getPosition().getRotations();
-		motor.setControl(pid_thing.withPosition(current +rotations.getRotations()));
+		motor.applyRequest(createPidRequest(pid_thing.withPosition(current + rotations.getRotations())));
 	}
 	public void movedegrees(Rotation2d degrees){
 		double current = getPosition().getDegrees();
-		motor.setControl(pid_thing.withPosition(current+degrees.getRotations()));
+		motor.applyRequest(createPidRequest(pid_thing.withPosition(current+degrees.getRotations())));
 	}
 	public void updateMotor() {
-		simpleMotorSimulation.setInputVoltage(motorSimState.getMotorVoltage());
-		motorSimState.setRawRotorPosition(simpleMotorSimulation.getRotorPosition().getRotations());
-		motorSimState.setRotorVelocity(simpleMotorSimulation.getRotorVelocityRPS().getRotations());
-		simpleMotorSimulation.updateMotor();
-
+		motor.updateSimulation();
 	}
 
 	public TalonFX getMotor(){
-		return motor;
+		return motor.getDevice();
 	}
+
+	public IFeedForwardRequest createPidRequest(PositionVoltage positionVoltage){
+		  IFeedForwardRequest positionrequest = new Phoenix6RequestBuilder().build(positionVoltage,0,true);
+		  return positionrequest;
+	}
+
 
 
 

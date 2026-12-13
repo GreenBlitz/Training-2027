@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.RunCommand;
 import frc.robot.hardware.MoudleCommandBuilder;
 import frc.robot.hardware.TomerMotor;
 import frc.robot.hardware.phoenix6.BusChain;
+import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.hardware.phoenix6.angleencoder.CANCoderEncoder;
 import frc.robot.subsystems.GBSubsystem;
 import org.littletonrobotics.junction.Logger;
@@ -29,7 +30,7 @@ public class SwerveModuleTomer extends GBSubsystem {
 	FeedbackConfigs configs = new FeedbackConfigs();
 
 
-	public SwerveModuleTomer(int id1, int id2, double steergearRation, double driveGearRatio,int CanCoderID) {
+	public SwerveModuleTomer(Phoenix6DeviceID id1, Phoenix6DeviceID id2, double steergearRation, double driveGearRatio, int CanCoderID) {
 		super();
 		steerConfig.Slot0.kP = 11;
 		steerConfig.Slot0.kD = 0.22;
@@ -42,8 +43,8 @@ public class SwerveModuleTomer extends GBSubsystem {
 
 		Path1 = ("drive1");
 		Path2 = ("steer1");
-		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),driveGearRatio);
-		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),driveGearRatio);
+		drive = new TomerMotor(id1,driveConfig,CANBus.roboRIO(),driveGearRatio,Path1,driveConfig);
+		steer = new TomerMotor(id2,steerConfig, CANBus.roboRIO(),steergearRation,Path2,steerConfig);
 		if(Robot.ROBOT_TYPE != RobotType.SIMULATION){
 			steerConfig.Feedback.withFusedCANcoder(CanCoder.getDevice());
 			steerConfig.Feedback.RotorToSensorRatio = steergearRation;
@@ -189,6 +190,11 @@ public class SwerveModuleTomer extends GBSubsystem {
 	public void resetSteerByCanCoder(){
 		double pos = CanCoder.getDevice().getAbsolutePosition().getValueAsDouble();
 		steer.set_pos(pos);
+	}
+
+	public void setSteerbyCanCoder(){
+		configs.withFusedCANcoder(CanCoder.getDevice());
+		steer.getMotor().getConfigurator().apply(configs);
 	}
 	}
 

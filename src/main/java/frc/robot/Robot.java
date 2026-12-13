@@ -18,6 +18,7 @@ import frc.robot.hardware.digitalinput.IDigitalInput;
 import frc.robot.hardware.digitalinput.channeled.ChanneledDigitalInput;
 import frc.robot.hardware.digitalinput.chooser.ChooserDigitalInput;
 import frc.robot.hardware.phoenix6.BusChain;
+import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorWrapper;
@@ -50,7 +51,7 @@ public class Robot {
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
 	IDigitalInput DigitalInput;
-	SwerveModuleTomer module = new SwerveModuleTomer(10, 11, 12.8,5.9028,12);
+	SwerveModuleTomer module = new SwerveModuleTomer(new Phoenix6DeviceID(10), new Phoenix6DeviceID(11), 12.8,5.9028,12);
 	DigitalInputInputsAutoLogged DigitalInput2 = new DigitalInputInputsAutoLogged();
 
 	public Robot() {

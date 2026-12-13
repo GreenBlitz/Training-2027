@@ -11,7 +11,7 @@ public class Phoenix6Request<T> implements IRequest<T> {
 	private final Consumer<T> setSetPoint;
 	private T setPoint;
 
-	Phoenix6Request(T defaultSetPoint, ControlRequest controlRequest, Consumer<T> setSetPoint) {
+	public Phoenix6Request(T defaultSetPoint, ControlRequest controlRequest, Consumer<T> setSetPoint) {
 		this.setPoint = defaultSetPoint;
 		this.controlRequest = controlRequest;
 		this.setSetPoint = setSetPoint;
