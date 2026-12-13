@@ -81,10 +81,10 @@ public class SwerveModuleTomer extends GBSubsystem {
 	
 
 	public Boolean checkDegrees(Rotation2d rotations, TomerMotor motor) {
-		return MathUtil.isNear(rotations.getDegrees(), motor.getPosition().getRotations(), STEER_POSITION_TOLERANCE.getRotations());
+		return MathUtil.isNear(rotations.getDegrees(), motor.getPosition().getLatestValue(), STEER_POSITION_TOLERANCE.getRotations());
 	}
 	public Boolean checkRotations(Rotation2d rotations, TomerMotor motor) {
-		return MathUtil.isNear(rotations.getDegrees(), motor.getPosition().getRotations(), STEER_POSITION_TOLERANCE.getRotations());
+		return MathUtil.isNear(rotations.getDegrees(), motor.getPosition().getLatestValue(), STEER_POSITION_TOLERANCE.getRotations());
 	}
 
 	public void manualDriving(double x, double y) {
@@ -112,18 +112,14 @@ public class SwerveModuleTomer extends GBSubsystem {
 
 	@Override
 	public void subsystemPeriodic() {
-		Logger.recordOutput(Path1 + "/velocity", drive.get_velocity());
-		Logger.recordOutput(Path1 + "/driveVoltage", drive.getVoltage());
-		Logger.recordOutput(Path1 + "/position", drive.getPosition());
-		Logger.recordOutput(Path2 + "/velocity", steer.get_velocity());
-		Logger.recordOutput(Path2 + "/driveVoltage", steer.getVoltage());
-		Logger.recordOutput(Path2 + "/position", steer.getPosition());
+		steer.logger();
+		drive.logger();
 
 	}
 
 	public void DriveDistanceCommand(Rotation2d degrees, Rotation2d rotations) {
 			steerToAngle(degrees);
-			drive.MoveRotations(rotations);
+			drive.moveFromCurrent(rotations);
 	}
 
 	public void brake(NeutralModeValue brake) {
@@ -143,12 +139,12 @@ public class SwerveModuleTomer extends GBSubsystem {
 		drive.moveToPosition(rotations);
 	}
 	public void testing1(){
-		drive.MoveRotations(Rotation2d.fromRotations(2.0));
+		drive.moveFromCurrent(Rotation2d.fromRotations(2.0));
 	}
 
 	public void fullCircleDrive() {
-		steer.movedegrees(Rotation2d.fromDegrees(90));
-		drive.MoveRotations(Rotation2d.fromRotations(2.0));
+		steer.moveFromCurrent(Rotation2d.fromDegrees(90));
+		drive.moveFromCurrent(Rotation2d.fromRotations(2.0));
 	}
 
 	@Override

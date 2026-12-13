@@ -1,7 +1,5 @@
 package frc.robot.hardware;
 
-import com.ctre.phoenix6.configs.ExternalFeedbackConfigs;
-import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.ctre.phoenix6.CANBus;
@@ -13,37 +11,33 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.RobotConstants;
 import frc.robot.hardware.interfaces.IFeedForwardRequest;
 import frc.robot.hardware.mechanisms.wpilib.SimpleMotorSimulation;
-import frc.robot.hardware.phoenix6.Phoenix6Device;
+import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
-import frc.robot.hardware.phoenix6.angleencoder.CANCoderEncoder;
 import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
 import frc.robot.hardware.phoenix6.request.Phoenix6FeedForwardRequest;
-import frc.robot.hardware.phoenix6.request.Phoenix6Request;
 import frc.robot.hardware.phoenix6.request.Phoenix6RequestBuilder;
+import frc.robot.hardware.phoenix6.signal.Phoenix6DoubleSignal;
+import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
 import frc.utils.battery.BatteryUtil;
 import org.littletonrobotics.junction.Logger;
-
-import static com.ctre.phoenix6.BaseStatusSignal.getLatencyCompensatedValueAsDouble;
+import static com.ctre.phoenix6.BaseStatusSignal.getLatencyCompensatedValue;
 
 public class TomerMotor {
 
 	public final TalonFXMotor motor;
 	private InvertedValue clockwisePositive = InvertedValue.Clockwise_Positive;
 	private InvertedValue counterClockwise_Positive = null;
-	private final PositionVoltage pid_thing = new PositionVoltage(0);
+	private final Phoenix6FeedForwardRequest pid_thing;
 	String path;
 	TalonFXConfiguration config = new TalonFXConfiguration();
 	TalonFXSimState motorSimState;
 	SimpleMotorSimulation simpleMotorSimulation;
+
 
 
 	public TomerMotor(Phoenix6DeviceID id,TalonFXConfiguration configuration, CANBus canBus, double geatRatio, String logpath,TalonFXConfiguration config) {
@@ -56,6 +50,7 @@ public class TomerMotor {
 				LinearSystemId.createDCMotorSystem(
 						DCMotor.getKrakenX60Foc(1),0.000001,geatRatio),
 				DCMotor.getKrakenX60Foc(1)));
+		this.pid_thing = Phoenix6RequestBuilder.build(new PositionVoltage(0),0,true);
 	}
 
 	public void motorMoveHalfSpeed() {
@@ -70,38 +65,35 @@ public class TomerMotor {
 		motor.getDevice().stopMotor();
 	}
 
-	public double getAcelertion() {
-		StatusSignal<AngularAcceleration> acl = motor.getDevice().getAcceleration();
-		return acl.getValueAsDouble();
+	public Phoenix6DoubleSignal getAcelertion() {
+		return Phoenix6SignalBuilder.build(motor.getDevice().getAcceleration(),50, BusChain.ROBORIO);
 	}
 
-	public Rotation2d get_velocity() {
-		StatusSignal<AngularVelocity> vel = motor.getDevice().getVelocity();
-		double double_vel = (vel.getValueAsDouble() * 360);
-		return Rotation2d.fromDegrees(double_vel);
+	public Phoenix6DoubleSignal get_velocity() {
+		return Phoenix6SignalBuilder.build(motor.getDevice().getVelocity(),50, BusChain.ROBORIO);
 	}
 
-	public Rotation2d getPosition() {
-		double rotations = getLatencyCompensatedValueAsDouble(motor.getDevice().getPosition(), motor.getDevice().getVelocity());
-		return Rotation2d.fromRotations(rotations);
+	public Phoenix6DoubleSignal getPosition() {
+		return Phoenix6SignalBuilder.build(
+                (StatusSignal<?>) getLatencyCompensatedValue(motor.getDevice().getPosition(), motor.getDevice().getVelocity()),50,BusChain.ROBORIO);
 	}
 
-	public double getVoltage() {
-		StatusSignal<Voltage> vol = motor.getDevice().getMotorVoltage();
-		return vol.getValueAsDouble();
+	public Phoenix6DoubleSignal getVoltage() {
+		return Phoenix6SignalBuilder.build(
+				 motor.getDevice().getMotorVoltage(),50,BusChain.ROBORIO);
 	}
 
-	public double getCurrent() {
-		StatusSignal<Current> current = motor.getDevice().getStatorCurrent();
-		return current.getValueAsDouble();
+	public Phoenix6DoubleSignal getCurrent() {
+		return Phoenix6SignalBuilder.build(
+				motor.getDevice().getStatorCurrent(),50,BusChain.ROBORIO);
 	}
 
 	public void logger() {
-		Logger.recordOutput(path + "/current", getCurrent());
-		Logger.recordOutput(path + "/VOL", getVoltage());
-		Logger.recordOutput(path + "/VEL", get_velocity());
-		Logger.recordOutput(path + "/POSITION", getPosition());
-		Logger.recordOutput(path + "/ACL", getAcelertion());
+		Logger.recordOutput(path + "/current", getCurrent().getLatestValue());
+		Logger.recordOutput(path + "/VOL", getVoltage().getLatestValue());
+		Logger.recordOutput(path + "/VEL", get_velocity().getLatestValue());
+		Logger.recordOutput(path + "/POSITION", getPosition().getLatestValue());
+		Logger.recordOutput(path + "/ACL", getAcelertion().getLatestValue());
 		connected();
 	}
 
@@ -148,14 +140,11 @@ public class TomerMotor {
 		motor.applyRequest(createPidRequest(new PositionVoltage(rotation.getRotations())));
 	}
 
-	public void MoveRotations(Rotation2d rotations){
-		double current = getPosition().getRotations();
-		motor.applyRequest(createPidRequest(pid_thing.withPosition(current + rotations.getRotations())));
+	public void moveFromCurrent(Rotation2d rotation2d){
+		double target = getPosition().getLatestValue()+ rotation2d.getRotations();
+		motor.applyRequest(pid_thing.withSetPoint(Rotation2d.fromRadians(target)));
 	}
-	public void movedegrees(Rotation2d degrees){
-		double current = getPosition().getDegrees();
-		motor.applyRequest(createPidRequest(pid_thing.withPosition(current+degrees.getRotations())));
-	}
+
 	public void updateMotor() {
 		motor.updateSimulation();
 	}
@@ -165,8 +154,7 @@ public class TomerMotor {
 	}
 
 	public IFeedForwardRequest createPidRequest(PositionVoltage positionVoltage){
-		  IFeedForwardRequest positionrequest = new Phoenix6RequestBuilder().build(positionVoltage,0,true);
-		  return positionrequest;
+		  return Phoenix6RequestBuilder.build(positionVoltage,0,true);
 	}
 
 
