@@ -19,10 +19,10 @@ public class MoudleCommandBuilder {
 	public Command getFullCircleDrive() {
 		return module.asSubsystemCommand( new SequentialCommandGroup(
 
-				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(90),module.getSteer())),
-				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(180),module.getSteer())),
-				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(270),module.getSteer())),
-				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(360),module.getSteer()))),"FulleCircleDrive");
+				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(90))),
+				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(180))),
+				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(270))),
+				new InstantCommand(module::fullCircleDrive,module).until(()->module.checkDegrees(Rotation2d.fromDegrees(360)))),"FulleCircleDrive");
 	}
 
 	public Command getdriveAt(Rotation2d angle, Rotation2d target) {
@@ -49,8 +49,8 @@ public class MoudleCommandBuilder {
 	public Command getPowerdrivecommand(double power){
 		return module.asSubsystemCommand(new RunCommand(()->module.powerDriveCommand(power),module),"drivePower power = "+power);
 	}
-	public Command getModeSwitcher(NeutralModeValue value){
-		return module.asSubsystemCommand(new InstantCommand(()->module.modeSwitcher(value),module),"ModeSwitch");
+	public Command getModeSwitcher(boolean brake){
+		return module.asSubsystemCommand(new InstantCommand(()->module.modeSwitcher(brake),module),"ModeSwitch");
 	}
 	public Command getTest(){
 		return module.asSubsystemCommand(new InstantCommand(module::testing1,module),"testing");

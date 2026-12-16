@@ -54,8 +54,8 @@ public class JoysticksBindings {
 
 		usedJoystick.A.onTrue(robot.getModule().getCommandBuilder().getdriveAt(Rotation2d.fromDegrees(90), Rotation2d.fromRotations(4)));
 		usedJoystick.B.whileTrue(robot.getModule().getCommandBuilder().setPowerDrive(0.9));
-		usedJoystick.Y.onTrue(robot.getModule().getCommandBuilder().getModeSwitcher(NeutralModeValue.Brake));
-		usedJoystick.X.onTrue(robot.getModule().getCommandBuilder().getModeSwitcher(NeutralModeValue.Brake));
+		usedJoystick.Y.onTrue(robot.getModule().getCommandBuilder().getModeSwitcher(true));
+		usedJoystick.X.onTrue(robot.getModule().getCommandBuilder().getModeSwitcher(false));
 		usedJoystick.POV_DOWN.onTrue(robot.getModule().getCommandBuilder().getFullCircleDrive());
 		usedJoystick.POV_LEFT.onTrue(robot.getModule().getCommandBuilder().setPosToZero());
 		usedJoystick.POV_RIGHT.onTrue(robot.getModule().getCommandBuilder().getTest());

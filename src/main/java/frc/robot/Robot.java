@@ -4,21 +4,29 @@
 
 package frc.robot;
 
+import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.RobotManager;
 import frc.robot.hardware.digitalinput.DigitalInputInputsAutoLogged;
 import frc.robot.hardware.digitalinput.IDigitalInput;
 import frc.robot.hardware.digitalinput.channeled.ChanneledDigitalInput;
 import frc.robot.hardware.digitalinput.chooser.ChooserDigitalInput;
+import frc.robot.hardware.interfaces.InputSignal;
 import frc.robot.hardware.phoenix6.BusChain;
 import frc.robot.hardware.phoenix6.Phoenix6DeviceID;
+import frc.robot.hardware.phoenix6.motors.TalonFXMotor;
+import frc.robot.hardware.phoenix6.signal.Phoenix6DoubleSignal;
+import frc.robot.hardware.phoenix6.signal.Phoenix6SignalBuilder;
 import frc.robot.poseestimator.IPoseEstimator;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorConstants;
 import frc.robot.poseestimator.WPILibPoseEstimator.WPILibPoseEstimatorWrapper;
@@ -38,6 +46,8 @@ import org.littletonrobotics.junction.Logger;
 
 import java.util.List;
 
+import static com.ctre.phoenix6.BaseStatusSignal.getLatencyCompensatedValue;
+
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a "declarative" paradigm, very little robot logic should
  * actually be handled in the {@link RobotManager} periodic methods (other than the scheduler calls). Instead, the structure of the robot
@@ -51,7 +61,10 @@ public class Robot {
 	private final IPoseEstimator poseEstimator;
 	private final List<Limelight> limelights;
 	IDigitalInput DigitalInput;
-	SwerveModuleTomer module = new SwerveModuleTomer(new Phoenix6DeviceID(10), new Phoenix6DeviceID(11), 12.8,5.9028,12);
+	 ;
+	public TalonFXMotor steer = new TalonFXMotor("steer1",new Phoenix6DeviceID(10),new SysIdRoutine.Config());
+	public TalonFXMotor drive = new TalonFXMotor("drive1",new Phoenix6DeviceID(11),new SysIdRoutine.Config());
+	SwerveModuleTomer module = new SwerveModuleTomer(drive,steer,getDrivePosition(),getDriveVelocity(),getDriveVoltage(),getDriveCurrent(),getSteerPosition(),getSteerVelocity(),getSteerVoltage(),getSteerCurrent());
 	DigitalInputInputsAutoLogged DigitalInput2 = new DigitalInputInputsAutoLogged();
 
 	public Robot() {
@@ -167,6 +180,47 @@ public class Robot {
 
 	public void setDebounceValueTrue(){
 		DigitalInput2.debouncedValue = true;
+	}
+
+
+	public Phoenix6DoubleSignal getSteerVelocity() {
+		return Phoenix6SignalBuilder.build(steer.getDevice().getVelocity(),50, BusChain.ROBORIO);
+	}
+
+	public Phoenix6DoubleSignal getSteerPosition() {
+		return Phoenix6SignalBuilder.build(
+				(StatusSignal<?>) getLatencyCompensatedValue(steer.getDevice().getPosition(), steer.getDevice().getVelocity()),50,BusChain.ROBORIO);
+	}
+
+	public Phoenix6DoubleSignal getSteerVoltage() {
+		return Phoenix6SignalBuilder.build(
+				steer.getDevice().getMotorVoltage(),50,BusChain.ROBORIO);
+	}
+
+	public Phoenix6DoubleSignal getSteerCurrent() {
+		return Phoenix6SignalBuilder.build(
+				steer.getDevice().getStatorCurrent(),50,BusChain.ROBORIO);
+	}
+
+
+	public Phoenix6DoubleSignal getDriveVelocity() {
+		return Phoenix6SignalBuilder.build(drive.getDevice().getVelocity(),50, BusChain.ROBORIO);
+	}
+
+	public Phoenix6DoubleSignal getDrivePosition() {
+		return Phoenix6SignalBuilder.build(
+				(StatusSignal<?>) getLatencyCompensatedValue(drive.getDevice().getPosition(), drive.getDevice().getVelocity()),50,BusChain.ROBORIO);
+
+	}
+
+	public Phoenix6DoubleSignal getDriveVoltage() {
+		return Phoenix6SignalBuilder.build(
+				drive.getDevice().getMotorVoltage(),50,BusChain.ROBORIO);
+	}
+
+	public Phoenix6DoubleSignal getDriveCurrent() {
+		return Phoenix6SignalBuilder.build(
+				drive.getDevice().getStatorCurrent(),50,BusChain.ROBORIO);
 	}
 
 

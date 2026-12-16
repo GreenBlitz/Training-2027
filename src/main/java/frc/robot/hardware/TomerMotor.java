@@ -34,15 +34,17 @@ public class TomerMotor {
 	private final Phoenix6FeedForwardRequest pid_thing;
 	String path;
 	TalonFXConfiguration config = new TalonFXConfiguration();
+	TalonFXSimState motorSimState;
 	SimpleMotorSimulation simpleMotorSimulation;
 
 
 
-	public TomerMotor(Phoenix6DeviceID id,TalonFXConfiguration configuration, CANBus canBus, double geatRatio, String logpath) {
+	public TomerMotor(Phoenix6DeviceID id,TalonFXConfiguration configuration, CANBus canBus, double geatRatio, String logpath,TalonFXConfiguration config) {
 		path = logpath;
 		this.motor = new TalonFXMotor(path,id,new SysIdRoutine.Config(),simpleMotorSimulation);
 		motor.applyConfiguration(configuration);
 		motor.getDevice().optimizeBusUtilization(RobotConstants.DEFAULT_SIGNALS_FREQUENCY_HERTZ);
+		motorSimState.setSupplyVoltage(BatteryUtil.DEFAULT_VOLTAGE);
 		simpleMotorSimulation = new SimpleMotorSimulation(new DCMotorSim(
 				LinearSystemId.createDCMotorSystem(
 						DCMotor.getKrakenX60Foc(1),0.000001,geatRatio),
